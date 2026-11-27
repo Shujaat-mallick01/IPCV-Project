@@ -1,0 +1,31 @@
+# Cityscapes (primary benchmark). Needs the official download + scripts/prepare_cityscapes.py (see docs/DATASETS.md).
+# Designed for a single GPU (8-12 GB). On CPU use --override data.train_limit=200 training.stages.*.epochs=1 for a dry run.
+_base_: default.yaml
+experiment: {name: cityscapes_amkies}
+data:
+  dataset: cityscapes
+  root: data/cityscapes
+  cache: cache_256x512          # produced by scripts/prepare_cityscapes.py --height 256 --width 512
+  num_classes: 19
+  image_size: [256, 256]        # random crops from the 256x512 cache
+  eval_size: [256, 512]
+  batch_size: 8
+  num_workers: 4
+model:
+  enhancement: {channels: 32, num_res_blocks: 4, gating_stride: 4}
+  segmentation: {channels: [32, 64, 128, 256, 512], dropout: 0.1}
+loss:
+  segmentation: {ce: 1.0, dice: 0.5, boundary: 0.5, boundary_pos_weight: 8.0, boundary_thickness: 2}
+training:
+  lr: 0.0005
+  weight_decay: 0.0001
+  warmup_epochs: 1
+  log_interval: 50
+  stages:
+    - {name: enhancement,  epochs: 20, train: [enhancement],               losses: [enhancement, regularization],               select_metric: psnr}
+    - {name: segmentation, epochs: 30, train: [segmentation],              losses: [segmentation],                              select_metric: miou}
+    - {name: joint,        epochs: 20, train: [enhancement, segmentation], losses: [enhancement, segmentation, regularization], select_metric: miou}
+evaluation:
+  degradation_profiles: [lowlight, noise, lowcontrast]
+  lpips: true
+  classical_baselines: [gamma, clahe, msr, msrcr, bilateral, clahe_bilateral]

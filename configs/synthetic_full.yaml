@@ -1,0 +1,14 @@
+# Full synthetic experiment: feasible on CPU (~30-45 min), used for ablations when no GPU is available.
+_base_: default.yaml
+experiment: {name: synthetic_full}
+data:
+  synthetic: {num_train: 600, num_val: 100, size: [128, 128], num_classes: 6}
+  batch_size: 8
+training:
+  lr: 0.001
+  stages:
+    - {name: enhancement,  epochs: 8, train: [enhancement],               losses: [enhancement, regularization],               select_metric: psnr}
+    - {name: segmentation, epochs: 8, train: [segmentation],              losses: [segmentation],                              select_metric: miou}
+    - {name: joint,        epochs: 6, train: [enhancement, segmentation], losses: [enhancement, segmentation, regularization], select_metric: miou}
+evaluation:
+  degradation_profiles: [lowlight, noise, lowcontrast]

@@ -1,0 +1,6 @@
+# 7.3 (6b) Segmentation-only on degraded inputs (no enhancement module) - the plain U-Net baseline.
+experiment: {name: ablation_segmentation_only}
+model: {use_enhancement: false}
+training:
+  stages:
+    - {name: segmentation, epochs: 8, train: [segmentation], losses: [segmentation], select_metric: miou}

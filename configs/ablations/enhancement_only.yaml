@@ -1,0 +1,6 @@
+# 7.3 (6a) Enhancement-only training (no segmentation network).
+experiment: {name: ablation_enhancement_only}
+model: {use_segmentation: false}
+training:
+  stages:
+    - {name: enhancement, epochs: 8, train: [enhancement], losses: [enhancement, regularization], select_metric: psnr}

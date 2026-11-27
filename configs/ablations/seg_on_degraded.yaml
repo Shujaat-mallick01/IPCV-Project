@@ -1,0 +1,3 @@
+# Control: enhancement is trained, but the segmentation network sees the raw degraded image (enhancement bypassed).
+experiment: {name: ablation_seg_on_degraded}
+model: {seg_input: degraded}

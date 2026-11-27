@@ -1,0 +1,7 @@
+# Fair classical baseline: the same U-Net trained and evaluated on CLAHE-enhanced degraded inputs (no learned enhancement).
+experiment: {name: ablation_unet_on_clahe}
+data: {preprocess: clahe}
+model: {use_enhancement: false}
+training:
+  stages:
+    - {name: segmentation, epochs: 8, train: [segmentation], losses: [segmentation], select_metric: miou}

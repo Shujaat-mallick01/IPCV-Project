@@ -1,0 +1,25 @@
+# CamVid: small, freely downloadable urban-scene dataset (scripts/download_camvid.py). 367 train / 101 val / 233 test.
+# Trainable on CPU at reduced resolution in a few hours; a GPU finishes in minutes.
+_base_: default.yaml
+experiment: {name: camvid_amkies}
+data:
+  dataset: camvid
+  root: data/camvid
+  num_classes: 11
+  image_size: [192, 256]
+  eval_size: [360, 480]
+  batch_size: 4
+  num_workers: 2
+model:
+  enhancement: {channels: 32, num_res_blocks: 3}
+  segmentation: {channels: [32, 64, 128, 256], dropout: 0.1}
+training:
+  lr: 0.0007
+  log_interval: 20
+  stages:
+    - {name: enhancement,  epochs: 6,  train: [enhancement],               losses: [enhancement, regularization],               select_metric: psnr}
+    - {name: segmentation, epochs: 12, train: [segmentation],              losses: [segmentation],                              select_metric: miou}
+    - {name: joint,        epochs: 6,  train: [enhancement, segmentation], losses: [enhancement, segmentation, regularization], select_metric: miou}
+evaluation:
+  degradation_profiles: [lowlight, noise, lowcontrast]
+  classical_baselines: [gamma, clahe, msr, bilateral, clahe_bilateral]

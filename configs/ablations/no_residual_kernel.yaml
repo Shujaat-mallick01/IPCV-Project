@@ -1,0 +1,3 @@
+# 7.3 (2) Adaptive mixture without the learnable residual kernel.
+experiment: {name: ablation_no_residual_kernel}
+model: {enhancement: {residual_kernel: false}}

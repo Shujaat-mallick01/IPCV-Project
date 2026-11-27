@@ -1,0 +1,5 @@
+# 7.3 (6c) Joint training from scratch (no staged warm-up).
+experiment: {name: ablation_joint_only}
+training:
+  stages:
+    - {name: joint, epochs: 16, train: [enhancement, segmentation], losses: [enhancement, segmentation, regularization], select_metric: miou}

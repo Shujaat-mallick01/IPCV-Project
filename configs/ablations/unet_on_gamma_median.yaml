@@ -1,0 +1,7 @@
+# Fair classical baseline: U-Net trained and evaluated on auto-gamma + median filtered inputs (best classical PSNR on synthetic).
+experiment: {name: ablation_unet_on_gamma_median}
+data: {preprocess: gamma_median}
+model: {use_enhancement: false}
+training:
+  stages:
+    - {name: segmentation, epochs: 8, train: [segmentation], losses: [segmentation], select_metric: miou}

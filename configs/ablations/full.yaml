@@ -1,0 +1,2 @@
+# Reference: the complete proposed model (adaptive kernels + residual kernel + wavelet branch + attention + boundary head, staged -> joint).
+experiment: {name: ablation_full}

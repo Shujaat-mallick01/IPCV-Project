@@ -1,0 +1,3 @@
+# 7.3 (4) Spatial + wavelet branches fused by plain concatenation instead of channel/spatial attention.
+experiment: {name: ablation_no_attention}
+model: {enhancement: {fusion: concat}}

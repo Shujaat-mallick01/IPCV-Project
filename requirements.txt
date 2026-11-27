@@ -1,0 +1,19 @@
+# Install PyTorch first, matching your hardware (https://pytorch.org/get-started/locally/):
+#   CPU : pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   CUDA: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+torch>=2.2
+torchvision>=0.17
+opencv-python>=4.9
+numpy>=1.26
+scipy>=1.11
+scikit-image>=0.22
+PyWavelets>=1.5
+albumentations>=1.4
+matplotlib>=3.8
+streamlit>=1.35
+lpips>=0.1.4
+tqdm>=4.66
+pyyaml>=6.0
+pandas>=2.1
+tabulate>=0.9
+pytest>=8.0

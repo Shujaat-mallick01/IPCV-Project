@@ -1,0 +1,4 @@
+# 7.3 (5) Segmentation without the boundary head / boundary loss.
+experiment: {name: ablation_no_boundary}
+model: {segmentation: {boundary_head: false, boundary_fusion: false}}
+loss: {segmentation: {boundary: 0.0}}

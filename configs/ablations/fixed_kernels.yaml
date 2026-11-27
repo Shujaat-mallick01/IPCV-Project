@@ -1,0 +1,3 @@
+# 7.3 (1) Fixed kernel bank vs adaptive mixture: one global, content-agnostic mixture for every pixel.
+experiment: {name: ablation_fixed_kernels}
+model: {enhancement: {adaptive_kernels: false}}

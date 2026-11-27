@@ -1,0 +1,6 @@
+# 7.3 (6d) Staged training without the final joint stage.
+experiment: {name: ablation_staged_only}
+training:
+  stages:
+    - {name: enhancement,  epochs: 8, train: [enhancement],  losses: [enhancement, regularization], select_metric: psnr}
+    - {name: segmentation, epochs: 8, train: [segmentation], losses: [segmentation],                select_metric: miou}

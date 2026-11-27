@@ -1,0 +1,18 @@
+# Minimal end-to-end run (~1-2 min on CPU) to verify the whole pipeline.
+_base_: default.yaml
+experiment: {name: smoke}
+data:
+  image_size: [64, 64]
+  eval_size: [64, 64]
+  batch_size: 8
+  synthetic: {num_train: 64, num_val: 16, size: [64, 64], num_classes: 6}
+model:
+  enhancement: {channels: 16, num_res_blocks: 2, gating_hidden: 16}
+  segmentation: {channels: [16, 32, 64, 128]}
+training:
+  log_interval: 4
+  stages:
+    - {name: enhancement,  epochs: 1, train: [enhancement],               losses: [enhancement, regularization],               select_metric: psnr}
+    - {name: segmentation, epochs: 1, train: [segmentation],              losses: [segmentation],                              select_metric: miou}
+    - {name: joint,        epochs: 1, train: [enhancement, segmentation], losses: [enhancement, segmentation, regularization], select_metric: miou}
+evaluation: {save_visuals: 4, classical_baselines: [clahe]}

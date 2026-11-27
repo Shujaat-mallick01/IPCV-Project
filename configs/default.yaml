@@ -1,0 +1,87 @@
+# AMKIES default configuration (synthetic data, CPU-friendly). Every key here has the same
+# default inside amkies/config.py; YAML files override, and `-o key.path=value` overrides YAML.
+experiment:
+  name: amkies_default
+  output_dir: outputs
+  seed: 42
+  device: auto            # auto | cpu | cuda
+
+data:
+  dataset: synthetic      # synthetic | cityscapes | camvid | folder
+  root: data/synthetic
+  num_classes: 6
+  ignore_index: 255
+  image_size: [128, 128]  # training crop (H, W)
+  eval_size: [128, 128]   # validation resize; null = native size
+  batch_size: 4
+  num_workers: 0
+  augment: true
+  preprocess: null        # classical method applied to every degraded input, e.g. clahe (for 'classical + U-Net' baselines)
+  degradation:
+    profile: mixed        # lowlight | noise | lowcontrast | mixed | none
+    lowlight:    {gamma: [1.6, 3.0], scale: [0.25, 0.6]}
+    noise:       {sigma_read: [0.01, 0.06], sigma_shot: [0.0, 0.08]}
+    lowcontrast: {alpha: [0.35, 0.75], offset: [-0.05, 0.15]}
+    mixed_probs: {lowlight: 0.8, noise: 0.8, lowcontrast: 0.5}
+  synthetic: {num_train: 200, num_val: 40, size: [128, 128], num_classes: 6}
+
+model:
+  use_enhancement: true
+  use_segmentation: true
+  seg_input: enhanced     # enhanced | enhanced+features | degraded
+  detach_enhanced_for_seg: false
+  enhancement:
+    channels: 32
+    num_res_blocks: 3
+    kernel_size: 5
+    kernel_names: null    # null = DEFAULT_BANK (12 kernels), or a list of names (see amkies/classical/kernel_bank.py)
+    gating_hidden: 32
+    gating_stride: 4      # kernel weights predicted at 1/4 resolution and upsampled
+    temperature: 1.0
+    adaptive_kernels: true     # false = one global (content-agnostic) mixture -> "fixed kernel bank" ablation
+    residual_kernel: true      # learnable residual kernel with predicted gate
+    adaptive_on_features: false
+    wavelet: haar              # haar | db2 | db4 | sym4 | none
+    wavelet_levels: 1
+    fusion: attention          # attention | concat | sum | none
+    analysis_window: 7
+    norm: gn
+  segmentation:
+    channels: [32, 64, 128, 256]
+    norm: bn
+    boundary_head: true
+    boundary_fusion: true
+    bilinear: false
+    dropout: 0.0
+
+loss:
+  enhancement: {pixel: 1.0, ssim: 0.5, edge: 0.3, pixel_type: charbonnier}
+  segmentation: {ce: 1.0, dice: 0.5, boundary: 0.5, boundary_pos_weight: 5.0, boundary_thickness: 2, boundary_weighted_ce: 0.0}
+  regularization: {weight_entropy: 0.0, weight_tv: 0.01, residual_norm: 0.0001}
+  joint: {enhancement: 1.0, segmentation: 1.0}
+
+training:
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  warmup_epochs: 0
+  grad_clip: 1.0
+  amp: auto               # mixed precision on CUDA only
+  log_interval: 10
+  save_best: true
+  stages:                 # staged optimisation (proposal Section 6): validate parts separately, then jointly
+    - {name: enhancement,  epochs: 2, train: [enhancement],               losses: [enhancement, regularization],               select_metric: psnr}
+    - {name: segmentation, epochs: 2, train: [segmentation],              losses: [segmentation],                              select_metric: miou}
+    - {name: joint,        epochs: 2, train: [enhancement, segmentation], losses: [enhancement, segmentation, regularization], select_metric: miou}
+
+evaluation:
+  lpips: false            # needs the AlexNet weights download on first use
+  boundary_tolerance: 2
+  hausdorff: true
+  save_visuals: 8
+  per_sample: true         # per-image metrics -> evaluation/per_sample.csv
+  failure_cases: 4         # worst validation samples -> evaluation/figures/failure_cases.png
+  degradation_profiles: [] # extra held-out evaluations on single degradations, e.g. [lowlight, noise, lowcontrast]
+  efficiency: true
+  classical_baselines: [gamma, clahe, msr, bilateral, clahe_bilateral]

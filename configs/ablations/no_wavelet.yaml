@@ -1,0 +1,3 @@
+# 7.3 (3) Spatial branch only (no DWT frequency branch, hence no fusion).
+experiment: {name: ablation_no_wavelet}
+model: {enhancement: {wavelet: none, fusion: none}}
