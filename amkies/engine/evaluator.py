@@ -37,7 +37,7 @@ def _visual_record(batch, i, x, clean, enhanced, mask, out, pred, has_seg) -> Di
         if "boundary_logits" in out:
             v["boundary"] = torch.sigmoid(out["boundary_logits"][i]).cpu()
     for k in ("weights", "res_gate", "analysis", "x_adapt"):
-        if k in out:
+        if out.get(k) is not None:   # e.g. res_gate is None without a residual kernel
             v[k] = out[k][i].cpu()
     return v
 
